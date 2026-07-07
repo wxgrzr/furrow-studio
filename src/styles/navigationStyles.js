@@ -12,6 +12,12 @@ export const Nav = styled(motion.div)`
   color: #000;
   z-index: 100;
   overflow: hidden;
+  /* Off-screen by default via plain CSS, not just framer-motion's inline
+     style. Nav is always mounted (see navigation.js) so its markup exists
+     in the server-rendered HTML before JS/framer-motion hydrates and takes
+     over the transform — without this, it flashes fully visible (red,
+     covering the page) until hydration applies the -100% translate. */
+  transform: translateX(-100%);
   @media (max-width: 600px) {
     /* Flow the nav as a scrollable column so it adapts to any height
        instead of relying on fixed absolute offsets. */
@@ -226,7 +232,8 @@ export const NavVideos = styled.div`
     left: 0;
     right: 0;
     width: 100%;
-    height: 240px;
+    aspect-ratio: 16 / 9;
+    height: auto;
     margin: 32px 0;
     flex: 0 0 auto;
     .reveal {

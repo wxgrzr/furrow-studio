@@ -8,6 +8,21 @@
 // for muted media without a user gesture — makes autoplay deterministic.
 //
 // Pass as a ref callback: <video ref={autoplayInline} muted autoPlay playsInline ... />
+const tryPlay = el => {
+  const playPromise = el.play()
+  if (playPromise && typeof playPromise.catch === "function") {
+    // Mobile Safari frequently rejects play() here because the freshly
+    // mounted element hasn't buffered any data yet (unlike desktop, which
+    // tends to already have it cached). Retry once real data is available
+    // instead of silently leaving the video black forever.
+    playPromise.catch(() => {
+      el.addEventListener("canplay", () => el.play().catch(() => {}), {
+        once: true,
+      })
+    })
+  }
+}
+
 export const autoplayInline = el => {
   if (!el) return
   el.muted = true
@@ -15,9 +30,5 @@ export const autoplayInline = el => {
   el.setAttribute("muted", "")
   el.playsInline = true
   el.setAttribute("playsinline", "")
-  const playPromise = el.play()
-  if (playPromise && typeof playPromise.catch === "function") {
-    // Autoplay can still be rejected (e.g. very old browsers); ignore quietly.
-    playPromise.catch(() => {})
-  }
+  tryPlay(el)
 }
