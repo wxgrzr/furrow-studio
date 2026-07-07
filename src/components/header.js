@@ -53,7 +53,19 @@ const Header = ({ onCursor, setToggleMenu, toggleMenu }) => {
             <Link to="/">W</Link>
           </Logo>
           <Menu
-            onClick={() => setToggleMenu(!toggleMenu)}
+            onClick={() => {
+              // Unlock/resume the nav video synchronously inside this click
+              // handler. The nav (and its video element) stay mounted in the
+              // DOM at all times specifically so this element already exists
+              // by the time this gesture fires — iOS Safari only treats
+              // play() as gesture-driven when it runs in direct response to
+              // the click, not later via a React effect after re-render.
+              if (isBrowser) {
+                const video = document.querySelector("[data-nav-video]")
+                if (video) video.play().catch(() => {})
+              }
+              setToggleMenu(!toggleMenu)
+            }}
             onMouseEnter={menuHover}
             onMouseLeave={onCursor}
           >
